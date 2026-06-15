@@ -30,7 +30,8 @@ void sieve(int pleft[2]){
             }
 
         }
-        close(pright[1]);//写端口关闭，read才会返回0    
+        close(pright[1]);//写端口关闭，read才会返回0  
+        close(pleft[0]);  
         wait(0);//等待后续子进程完成
         exit(0);
     }

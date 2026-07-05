@@ -126,7 +126,7 @@ found:
   memset(&p->context, 0, sizeof(p->context));
   p->context.ra = (uint64)forkret;
   p->context.sp = p->kstack + PGSIZE;
-
+  p->syscall_trace = 0; // Initialize syscall trace bitmask to 0
   return p;
 }
 
@@ -296,6 +296,8 @@ fork(void)
   np->state = RUNNABLE;
 
   release(&np->lock);
+
+  np->syscall_trace = p->syscall_trace; // Inherit syscall trace bitmask from parent
 
   return pid;
 }

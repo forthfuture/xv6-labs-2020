@@ -6,6 +6,8 @@
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "syscall.h"
+#include "sysinfo.h"
 
 uint64
 sys_exit(void)
@@ -103,5 +105,21 @@ sys_trace(void)
   if(argint(0, &mask) < 0)
     return -1;
   myproc()->syscall_trace = mask;
+  return 0;
+}
+
+uint64
+sys_sysinfo(void){
+  struct sysinfo info;//在内核栈上创建info
+  freebytes(&info.freemem);//填写空闲内存
+  procnum(&info.nproc);//获取进程数量
+
+  //获取用户虚拟地址
+  uint64 addr;
+  argaddr(0, &addr);//用户空间的传递给系统调用的&info地址
+  //将内核空间的info拷贝到用户空间
+  if(copyout(myproc()->pagetable, addr, (char*)&info, sizeof(info)) < 0){
+    return -1;
+  }
   return 0;
 }

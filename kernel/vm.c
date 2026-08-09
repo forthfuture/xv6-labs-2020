@@ -440,3 +440,31 @@ copyinstr(pagetable_t pagetable, char *dst, uint64 srcva, uint64 max)
     return -1;
   }
 }
+
+int pgtblprint(pagetable_t pagetable,int depth){
+  for(int i=0;i<512;i++){
+    pte_t pte = pagetable[i];
+    if(pte&PTE_V){
+      printf("..");
+      for(int j=0;j<depth;j++){
+        printf(" .."); 
+      }
+      printf("%d: pte %p pa %p\n",i,pte,PTE2PA(pte));
+      
+      //如果该节点不是叶子节点，递归打印子节点
+      if((pte & (PTE_R|PTE_W|PTE_X))==0){
+       //非叶子节点的特征是有效位都是0
+       uint64 child =PTE2PA(pte);
+        pgtblprint((pagetable_t)child,depth+1);
+      }
+    }
+
+  }
+  return 0;
+}
+
+int vmprint(pagetable_t pagetable){
+  printf("page table %p\n",pagetable);
+  pgtblprint(pagetable,0);
+  return 0;
+}
